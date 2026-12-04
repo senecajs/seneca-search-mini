@@ -5,11 +5,26 @@
  * lilsweetcaligula). That repository is not published to npm, and the
  * development dependency on it was an unpinned git+ssh URL. The only change
  * is that document ids come from crypto.randomUUID() instead of the uuid
- * package.
+ * package, and that the suites run on the Node.js test runner (node:test) with
+ * node:assert/strict instead of jest: a test takes the callback as its second
+ * argument, toEqual is deepEqual, and toContainEqual is assert_contains below.
  */
 
-const Assert = require('assert')
-const Crypto = require('crypto')
+const { describe, it } = require('node:test')
+const Assert = require('node:assert/strict')
+const Crypto = require('node:crypto')
+const { isDeepStrictEqual } = require('node:util')
+
+
+// What jest's toContainEqual checked: list is an array, and an item of it
+// is deeply equal to the expected item.
+function assert_contains(list, item) {
+  Assert.ok(Array.isArray(list), 'not an array: ' + JSON.stringify(list))
+  Assert.ok(
+    list.some((x) => isDeepStrictEqual(x, item)),
+    JSON.stringify(list) + ' does not contain ' + JSON.stringify(item)
+  )
+}
 
 
 function supports_add(args = {}) {
@@ -19,11 +34,11 @@ function supports_add(args = {}) {
 
 
   describe('support for adding documents to the search pool', () => {
-    it('should provide the API', done => {
+    it('should provide the API', (t, done) => {
       seneca.test(done)
 
       const routes = seneca.list('sys:search,cmd:add')
-      expect(routes).toContainEqual({ sys: 'search', cmd: 'add' })
+      assert_contains(routes, { sys: 'search', cmd: 'add' })
 
       return done()
     })
@@ -43,7 +58,7 @@ function add(args = {}) {
      * until we test the searching API. Thus, our best bet is to ensure, that
      * the addition API completes without errors under normal circumstances.
      */
-    it('completes without errors', done => {
+    it('completes without errors', (t, done) => {
       seneca.test(done)
 
       const new_id = Crypto.randomUUID()
@@ -59,7 +74,7 @@ function add(args = {}) {
           return done(err)
         }
 
-        expect(out).toEqual({ ok: true })
+        Assert.deepEqual(out, { ok: true })
 
 
         seneca.act('sys:search,cmd:remove', { id: new_id }, function (err, out) {
@@ -89,7 +104,7 @@ function remove(args = {}) {
      * until we test the searching API. Thus, our best bet is to ensure, that
      * the deletion API completes without errors under normal circumstances.
      */
-    it('completes without errors', done => {
+    it('completes without errors', (t, done) => {
       seneca.test(done)
 
       const new_id = Crypto.randomUUID()
@@ -112,7 +127,7 @@ function remove(args = {}) {
             return done(err)
           }
 
-          expect(out).toEqual({ ok: true })
+          Assert.deepEqual(out, { ok: true })
 
           return done()
         })
@@ -129,7 +144,7 @@ function search(args = {}) {
 
 
   describe('searching for a value', () => {
-    it('finds a document with a field equal to the value', done => {
+    it('finds a document with a field equal to the value', (t, done) => {
       seneca.test(done)
 
       const new_id = Crypto.randomUUID()
@@ -157,7 +172,7 @@ function search(args = {}) {
               return done(err)
             }
             
-            expect(search).toEqual({
+            Assert.deepEqual(search, {
               ok: true,
               data: {
                 hits: [
@@ -191,11 +206,11 @@ function supports_search(args = {}) {
 
 
   describe('support for searching', () => {
-    it('should provide the API', done => {
+    it('should provide the API', (t, done) => {
       seneca.test(done)
 
       const routes = seneca.list('sys:search,cmd:search')
-      expect(routes).toContainEqual({ sys: 'search', cmd: 'search' })
+      assert_contains(routes, { sys: 'search', cmd: 'search' })
 
       return done()
     })
@@ -210,11 +225,11 @@ function supports_remove(args = {}) {
 
 
   describe('support for removal of documents from the search pool', () => {
-    it('should provide the API', done => {
+    it('should provide the API', (t, done) => {
       seneca.test(done)
 
       const routes = seneca.list('sys:search,cmd:remove')
-      expect(routes).toContainEqual({ sys: 'search', cmd: 'remove' })
+      assert_contains(routes, { sys: 'search', cmd: 'remove' })
 
       return done()
     })
