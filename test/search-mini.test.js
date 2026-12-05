@@ -1,3 +1,6 @@
+const { describe, test, before } = require('node:test')
+const assert = require('node:assert/strict')
+
 const Seneca = require('seneca')
 const Shared = require('./search-test')
 
@@ -36,7 +39,7 @@ test('maintain', async () => {
 describe('Compliance tests', () => {
   const seneca = make_seneca()
 
-  beforeAll(done => {
+  before((t, done) => {
     seneca.ready(done)
   })
 
@@ -57,12 +60,12 @@ describe('Compliance tests', () => {
 describe('Invalid messages', () => {
   const seneca = make_seneca()
 
-  beforeAll(done => {
+  before((t, done) => {
     seneca.ready(done)
   })
 
   test('add without doc', async () => {
-    expect(await seneca.post('sys:search,cmd:add', {})).toEqual({
+    assert.deepEqual(await seneca.post('sys:search,cmd:add', {}), {
       ok: false,
       why: 'invalid-field',
       details: { path: ['doc'], why_exactly: 'required' }
@@ -70,17 +73,18 @@ describe('Invalid messages', () => {
   })
 
   test('add without doc.id', async () => {
-    expect(
-      await seneca.post('sys:search,cmd:add', { doc: { lorem: 'lorem' } })
-    ).toEqual({
-      ok: false,
-      why: 'invalid-field',
-      details: { path: ['doc', 'id'], why_exactly: 'required' }
-    })
+    assert.deepEqual(
+      await seneca.post('sys:search,cmd:add', { doc: { lorem: 'lorem' } }),
+      {
+        ok: false,
+        why: 'invalid-field',
+        details: { path: ['doc', 'id'], why_exactly: 'required' }
+      }
+    )
   })
 
   test('search without query', async () => {
-    expect(await seneca.post('sys:search,cmd:search', {})).toEqual({
+    assert.deepEqual(await seneca.post('sys:search,cmd:search', {}), {
       ok: false,
       why: 'invalid-field',
       details: { path: ['query'], why_exactly: 'required' }
@@ -88,7 +92,7 @@ describe('Invalid messages', () => {
   })
 
   test('remove without id', async () => {
-    expect(await seneca.post('sys:search,cmd:remove', {})).toEqual({
+    assert.deepEqual(await seneca.post('sys:search,cmd:remove', {}), {
       ok: false,
       why: 'invalid-field',
       details: { path: ['id'], why_exactly: 'required' }
@@ -96,7 +100,7 @@ describe('Invalid messages', () => {
   })
 
   test('add_all without docs', async () => {
-    expect(await seneca.post('sys:search,cmd:add_all', {})).toEqual({
+    assert.deepEqual(await seneca.post('sys:search,cmd:add_all', {}), {
       ok: false,
       why: 'invalid-docs-argument',
       details: { path: ['docs'], why_exactly: 'required' }
@@ -114,8 +118,8 @@ test('search option is required', async () => {
   seneca.use(SearchMem)
   await seneca.ready()
 
-  expect(errs.map(err => err.code)).toEqual(['invalid_search'])
-  expect(seneca.has('sys:search,cmd:add')).toBe(false)
+  assert.deepEqual(errs.map(err => err.code), ['invalid_search'])
+  assert.equal(seneca.has('sys:search,cmd:add'), false)
 })
 
 

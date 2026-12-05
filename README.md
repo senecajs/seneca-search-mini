@@ -125,6 +125,25 @@ it with bug reporting, documentation, examples, extra testing, or new features, 
 to [create an issue](https://github.com/senecajs/seneca-maintain/issues/new), or better yet - [submit a Pull Request](https://github.com/senecajs/seneca-maintain/pulls). For more
 information on contribution, please see our [Contributing Guide](http://senecajs.org/contribute).
 
+### Running tests
+
+The tests run on the Node.js test runner (`node:test`) with
+`node:assert/strict`, on Node.js 24 or later (`.nvmrc` selects 24):
+
+```sh
+npm install
+npm test
+```
+
+`npm test` prints a coverage report of `search-mini.js`. Run the tests
+whose names match a pattern with
+`TEST_PATTERN='without' npm run test-some`.
+
+The `maintain` test checks that `.git/config` records the branch
+`main`, as a checkout of that branch does. In another checkout, set
+`GITHUB_EVENT_NAME=pull_request` to skip that check, as a pull request
+build does.
+
 ## Background
 
 Check out the SenecaJS roadmap [here](https://senecajs.org/roadmap/)!
